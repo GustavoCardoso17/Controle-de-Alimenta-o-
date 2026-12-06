@@ -7,47 +7,364 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/styles.css" />
+  <style>
+    :root {
+      --bg: #f1f5f3;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --text: #0f1f17;
+      --muted: #52665b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ecfdf5;
+      --border: #dde6e1;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --safe-bg: #dcfce7;
+      --safe-text: #15803d;
+      --shadow: 0 4px 20px rgba(15, 31, 23, 0.05);
+      --radius: 14px;
+    }
+    body.dark {
+      --bg: #0b1310;
+      --surface: #131f1a;
+      --surface-alt: #182721;
+      --text: #ecf4f0;
+      --muted: #93a89d;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --border: #23372e;
+      --danger-bg: rgba(185, 28, 28, 0.18);
+      --danger-text: #fca5a5;
+      --safe-bg: rgba(21, 128, 61, 0.22);
+      --safe-text: #6ee7b7;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #047857);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .accent { color: var(--primary); }
+    .subtitle { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .pill-shield {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 56px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 780px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .summary-head { display: flex; justify-content: space-between; align-items: center; }
+    .summary-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .summary-badge { font-size: 1.05rem; color: var(--primary); }
+    .summary-value-row { font-size: 1rem; }
+    .safe-text { color: var(--safe-text); }
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 4px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      flex: 1;
+      justify-content: center;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meal-card.done { background: var(--primary-soft); border-color: var(--primary); }
+    .meal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .meal-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .meal-time { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+    .badge-safe {
+      background: var(--safe-bg);
+      color: var(--safe-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .meal-foods {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .meal-foods li {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .meal-alt-box {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .meal-goal { font-size: 0.8rem; color: var(--muted); margin: 0; }
+    .meal-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+    .two-col { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .card h2 { margin: 0; font-size: 1.05rem; }
+    .builder-form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .plate-preview {
+      margin-top: 14px;
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .plate-preview h4 { margin: 0 0 8px; font-size: 0.9rem; color: var(--primary); }
+    .plate-preview ul { margin: 0; padding-left: 18px; font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-icon { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text); padding: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .chat-card { display: flex; flex-direction: column; gap: 14px; }
+    .quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-messages {
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .msg { padding: 10px 14px; border-radius: 12px; max-width: 86%; font-size: 0.88rem; white-space: pre-wrap; }
+    .msg-user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 3px; }
+    .msg-bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 3px; }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+    .modal { border: none; border-radius: 16px; padding: 0; max-width: 480px; width: 92%; background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(0,0,0,0.28); }
+    .modal::backdrop { background: rgba(0,0,0,0.55); }
+    .modal-content { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h3 { margin: 0; font-size: 1.05rem; }
+    .btn-close { background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; line-height: 1; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 600; }
+    input, textarea, select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-weight: 400;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.8rem; margin: 0; }
+    .error-msg { color: var(--danger-text); font-size: 0.82rem; margin: 0; font-weight: 600; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f1f17;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      z-index: 50;
+    }
+    body.dark .toast { background: var(--primary); }
+  </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
         </div>
         <div>
           <div class="brand-title-row">
             <h1>NutriPlano <span class="accent">IA</span></h1>
-            <span class="pill-shield" title="Alergia severa a amendoim protegida">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              Sem Amendoim
-            </span>
+            <span class="pill-shield">Sem Amendoim</span>
           </div>
           <p class="subtitle">Controle prático por colheres &bull; Rotina &amp; Refeitório</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btn-theme" class="btn btn-icon" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button id="btn-theme" class="btn btn-icon" type="button" title="Alternar tema" aria-label="Alternar tema">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <button id="btn-open-ai-config" class="btn btn-outline" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Configurar IA</span>
-        </button>
-        <button id="btn-add-meal" class="btn btn-primary" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Nova Refeição</span>
-        </button>
+        <button id="btn-open-ai-config" class="btn btn-outline" type="button">Configurar IA</button>
+        <button id="btn-add-meal" class="btn btn-primary" type="button">+ Nova Refeição</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- DASHBOARD SUMMARY -->
     <section class="summary-grid" aria-label="Resumo do dia">
-      <div class="summary-card progress-card">
+      <div class="summary-card">
         <div class="summary-head">
           <span class="summary-label">Progresso de Hoje</span>
           <strong id="stat-completed" class="summary-badge">0 / 4</strong>
@@ -60,52 +377,35 @@
 
       <div class="summary-card">
         <span class="summary-label">Segurança Alimentar</span>
-        <div class="summary-value-row">
-          <strong class="safe-text">100% Livre de Amendoim</strong>
-        </div>
+        <div class="summary-value-row"><strong class="safe-text">100% Livre de Amendoim</strong></div>
         <p class="muted small">Bloqueio ativo em cadastros e na IA.</p>
       </div>
 
       <div class="summary-card">
         <span class="summary-label">Assistente de IA</span>
-        <div class="summary-value-row">
-          <strong id="stat-ai-status">Não configurada</strong>
-        </div>
+        <div class="summary-value-row"><strong id="stat-ai-status">Não configurada</strong></div>
         <button id="btn-quick-ai-setup" class="link-btn" type="button">Inserir API Key &rarr;</button>
       </div>
     </section>
 
-    <!-- NAVIGATION TABS -->
     <nav class="tabs" aria-label="Seções do aplicativo">
-      <button class="tab active" data-tab="plano" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Plano Diário
-      </button>
-      <button class="tab" data-tab="refeitorio" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-        Refeitório &amp; Colheres
-      </button>
-      <button class="tab" data-tab="ia" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-        Assistente IA
-      </button>
+      <button class="tab active" data-tab="plano" type="button">Plano Diário</button>
+      <button class="tab" data-tab="refeitorio" type="button">Refeitório &amp; Colheres</button>
+      <button class="tab" data-tab="ia" type="button">Assistente IA</button>
     </nav>
 
-    <!-- ABA 1: PLANO DIÁRIO -->
     <section id="tab-plano" class="tab-panel active">
       <div id="meals-list" class="meals-grid"></div>
     </section>
 
-    <!-- ABA 2: MODO REFEITÓRIO & GUIA DE COLHERES -->
     <section id="tab-refeitorio" class="tab-panel">
       <div class="two-col">
         <div class="card">
           <div class="card-head">
             <h2>Montador de Prato (Refeitório)</h2>
-            <span class="badge-safe">Sem Frituras / Sem Amendoim</span>
+            <span class="badge-safe">Sem Amendoim</span>
           </div>
-          <p class="muted small">Selecione o que tem hoje no refeitório da empresa para ver a medida exata em colheres.</p>
-
+          <p class="muted small">Escolha o que tem hoje na empresa para ver a medida exata em colheres.</p>
           <div class="builder-form">
             <label>
               Carboidrato disponível
@@ -124,7 +424,7 @@
               </select>
             </label>
             <label>
-              Proteína do dia (evitar empanados/fritos)
+              Proteína do dia (evitar frituras)
               <select id="caf-prot">
                 <option value="Frango grelhado ou cozido — 1 a 2 filés médios">Frango grelhado / cozido</option>
                 <option value="Carne bovina magra — 1 a 2 porções ou 4 a 5 colheres (sopa)">Carne bovina cozida / assada</option>
@@ -133,7 +433,6 @@
               </select>
             </label>
           </div>
-
           <div id="cafeteria-result" class="plate-preview"></div>
         </div>
 
@@ -156,13 +455,12 @@
       </div>
     </section>
 
-    <!-- ABA 3: ASSISTENTE IA -->
     <section id="tab-ia" class="tab-panel">
       <div class="card chat-card">
         <div class="chat-header">
           <div>
             <h2>Assistente Nutricional IA</h2>
-            <p class="muted small">Peça substituições na hora, adapte o almoço do refeitório ou crie novas refeições em 1 clique.</p>
+            <p class="muted small">Peça substituições na hora, adapte o almoço do refeitório ou crie novas refeições.</p>
           </div>
           <div class="quick-prompts">
             <button class="chip" data-prompt="Estou sem whey e sem banana para o pré-treino. O que posso comer?" type="button">Sem whey / banana</button>
@@ -170,49 +468,29 @@
             <button class="chip" data-prompt="Crie e adicione um lanche da tarde prático sem amendoim e sem whey." type="button">+ Criar lanche da tarde</button>
           </div>
         </div>
-
         <div id="chat-messages" class="chat-messages">
-          <div class="msg msg-bot">
-            Olá! Estou pronto para ajudar com seu plano alimentar (100% livre de amendoim e focado em medidas por colheres). Se ainda não inseriu sua chave, clique em <strong>Configurar IA</strong> no topo.
-          </div>
+          <div class="msg msg-bot">Olá! Estou pronto para ajudar com seu plano alimentar (100% livre de amendoim e focado em medidas por colheres). Se ainda não inseriu sua chave, clique em <strong>Configurar IA</strong> no topo.</div>
         </div>
-
         <form id="chat-form" class="chat-form">
-          <input id="chat-input" type="text" placeholder="Ex.: Estou sem ovos para a ceia, o que posso comer?" required />
+          <input id="chat-input" type="text" placeholder="Ex.: Estou sem ovos para a ceia, o que comer?" required />
           <button class="btn btn-primary" type="submit">Enviar</button>
         </form>
       </div>
     </section>
   </main>
 
-  <!-- MODAL: ADICIONAR / EDITAR REFEIÇÃO -->
   <dialog id="meal-modal" class="modal">
     <form id="meal-form" class="modal-content">
       <div class="modal-header">
         <h3 id="meal-modal-title">Nova Refeição</h3>
-        <button type="button" class="btn-close" data-close="meal-modal" aria-label="Fechar">&times;</button>
+        <button type="button" class="btn-close" data-close="meal-modal">&times;</button>
       </div>
       <input type="hidden" id="meal-id" />
-      <label>
-        Nome da Refeição
-        <input id="meal-name" type="text" placeholder="Ex.: Lanche da Tarde" required />
-      </label>
-      <label>
-        Horário Sugerido
-        <input id="meal-time" type="text" placeholder="Ex.: 16:00" required />
-      </label>
-      <label>
-        Alimentos e Porções (um por linha)
-        <textarea id="meal-foods" rows="3" placeholder="2 ovos cozidos&#10;1 banana média" required></textarea>
-      </label>
-      <label>
-        Alternativas Seguras (Sem Amendoim)
-        <input id="meal-alt" type="text" placeholder="Ex.: Frango desfiado com 1 fatia de pão" />
-      </label>
-      <label>
-        Objetivo Nutricional
-        <input id="meal-goal" type="text" placeholder="Ex.: Saciedade e proteína até o jantar" />
-      </label>
+      <label>Nome da Refeição <input id="meal-name" type="text" placeholder="Ex.: Lanche da Tarde" required /></label>
+      <label>Horário Sugerido <input id="meal-time" type="text" placeholder="Ex.: 16:00" required /></label>
+      <label>Alimentos e Porções (um por linha) <textarea id="meal-foods" rows="3" placeholder="2 ovos cozidos&#10;1 banana média" required></textarea></label>
+      <label>Alternativas Seguras (Sem Amendoim) <input id="meal-alt" type="text" placeholder="Ex.: Frango desfiado com 1 fatia de pão" /></label>
+      <label>Objetivo Nutricional <input id="meal-goal" type="text" placeholder="Ex.: Saciedade e proteína" /></label>
       <p id="meal-allergy-error" class="error-msg hidden"></p>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" data-close="meal-modal">Cancelar</button>
@@ -221,14 +499,13 @@
     </form>
   </dialog>
 
-  <!-- MODAL: CONFIGURAR API DE IA -->
   <dialog id="ai-config-modal" class="modal">
     <form id="ai-config-form" class="modal-content">
       <div class="modal-header">
         <h3>Configurar API de IA</h3>
-        <button type="button" class="btn-close" data-close="ai-config-modal" aria-label="Fechar">&times;</button>
+        <button type="button" class="btn-close" data-close="ai-config-modal">&times;</button>
       </div>
-      <p class="muted small">Sua API Key fica salva apenas localmente no seu navegador (LocalStorage) e nunca é enviada para terceiros além do provedor escolhido.</p>
+      <p class="muted small">Sua API Key fica salva apenas localmente no seu navegador (LocalStorage).</p>
       <label>
         Provedor
         <select id="ai-provider">
@@ -236,14 +513,8 @@
           <option value="openai">OpenAI / Compatível (ChatGPT, Groq)</option>
         </select>
       </label>
-      <label>
-        Modelo
-        <input id="ai-model" type="text" value="gemini-2.5-flash" required />
-      </label>
-      <label>
-        API Key
-        <input id="ai-key" type="password" placeholder="Cole sua chave de API aqui" required />
-      </label>
+      <label>Modelo <input id="ai-model" type="text" value="gemini-2.5-flash" required /></label>
+      <label>API Key <input id="ai-key" type="password" placeholder="Cole sua chave de API aqui" required /></label>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline" data-close="ai-config-modal">Fechar</button>
         <button type="submit" class="btn btn-primary">Salvar Chave</button>
@@ -253,6 +524,371 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="src/app.js"></script>
+  <script>
+    (function () {
+      const SYSTEM_PROMPT = `Você é um assistente nutricional prático integrado a um aplicativo de dieta e controle de porções. Seu papel é ajudar o usuário a seguir o plano alimentar, adaptar refeições com o que ele tem disponível no momento, orientar porções em medidas caseiras e criar novas refeições ou planos personalizados.
+
+REGRAS INEGOCIÁVEIS DE SEGURANÇA:
+1. ALERGIA SEVERA A AMENDOIM: Nunca recomende amendoim, pasta de amendoim, paçoca, óleo de amendoim ou qualquer alimento com risco de traços de amendoim. Se o usuário mencionar ou pedir algo com amendoim, recuse imediatamente com um alerta claro e ofereça uma alternativa segura.
+2. RESPEITO ÀS RESTRIÇÕES DO USUÁRIO: Sempre verifique a lista de alergias e alimentos indisponíveis antes de responder.
+
+DIRETRIZES DE NUTRIÇÃO E PORÇÕES:
+- Use sempre medidas caseiras simples: colheres de sopa, conchas, fatias e unidades.
+- Pré-treino: energia rápida + proteína leve (ex.: ovos cozidos, pão de forma e mel; ou banana com aveia).
+- Almoço (Refeitório da Empresa): 3 a 4 colheres de arroz, 2 a 3 de feijão, 1 a 2 porções de proteína grelhada/cozida e metade do prato de salada/legumes.
+- Pós-treino: proteína de rápida absorção + carboidrato (whey com fruta, ou ovos mexidos/frango desfiado com pão).
+- Ceia / Antes de dormir: proteína leve e de fácil digestão (ovos cozidos ou omelete leve).
+
+Quando o usuário pedir para ADICIONAR uma nova refeição, além da explicação curta, gere um bloco JSON dentro de \`\`\`json ... \`\`\` com:
+{ "nome_refeicao": "string", "horario": "string", "alimentos": [{ "item": "string", "porcao_medida_caseira": "string" }], "substituicoes_seguras": ["string"], "objetivo": "string", "livre_de_amendoim": true }`;
+
+      const FORBIDDEN_PEANUT_TERMS = ["amendoim", "pasta de amendoim", "pacoca", "paçoca", "peanut", "amendoins", "manteiga de amendoim"];
+
+      const DEFAULT_MEALS = [
+        {
+          id: "pre-treino",
+          name: "Pré-Treino",
+          time: "Manhã / Antes do treino",
+          foods: ["2 ovos cozidos", "2 fatias de pão de forma", "1 colher de sopa de mel"],
+          alt: "Banana amassada com 2 a 3 colheres (sopa) de aveia (sem pasta de amendoim) OU apenas 2 ovos cozidos.",
+          goal: "Energia rápida + proteína e gorduras boas sem pesar no estômago.",
+          done: false
+        },
+        {
+          id: "almoco",
+          name: "Almoço (Refeitório da Empresa)",
+          time: "Meio-dia",
+          foods: [
+            "Arroz: 3 a 4 colheres de sopa",
+            "Feijão: 2 a 3 colheres de sopa (1 concha média)",
+            "Proteína do dia (frango, carne ou peixe grelhado): 1 a 2 porções",
+            "Legumes e verduras: metade do prato"
+          ],
+          alt: "Adaptar à proteína disponível no refeitório evitando frituras e molhos com amendoim.",
+          goal: "Saciedade, equilíbrio calórico e micronutrientes com controle por colheres.",
+          done: false
+        },
+        {
+          id: "pos-treino",
+          name: "Pós-Treino",
+          time: "Logo após o treino",
+          foods: ["1 dose de whey protein com 1 fruta OU 2 a 3 ovos mexidos", "1 fatia de pão de forma"],
+          alt: "Frango desfiado ou atum com 1 fatia de pão de forma (caso não tenha whey nem iogurte).",
+          goal: "Proteína de rápida absorção e carboidratos para recuperação muscular.",
+          done: false
+        },
+        {
+          id: "ceia",
+          name: "Ceia / Antes de Dormir",
+          time: "Final da noite",
+          foods: ["2 ovos cozidos OU omelete leve com 2 ovos"],
+          alt: "Claras cozidas ou ovos mexidos leves sem excesso de gordura.",
+          goal: "Proteína de fácil digestão para recuperação noturna sem atrapalhar o sono.",
+          done: false
+        }
+      ];
+
+      const PORTIONS_GUIDE = [
+        { food: "Ovos", portion: "2 a 3 unidades", alt: "Frango desfiado, atum ou whey" },
+        { food: "Pão de forma", portion: "1 a 2 fatias", alt: "1 banana ou 2-3 col. de aveia" },
+        { food: "Mel", portion: "1 colher (sopa)", alt: "1 banana madura" },
+        { food: "Aveia em flocos", portion: "2 a 3 colheres (sopa)", alt: "2 fatias de pão de forma" },
+        { food: "Arroz (refeitório)", portion: "3 a 4 colheres (sopa)", alt: "Macarrão simples ou batata" },
+        { food: "Feijão (refeitório)", portion: "2 a 3 colheres (1 concha)", alt: "Lentilha ou grão-de-bico" },
+        { food: "Proteína (refeitório)", portion: "1 a 2 porções grelhadas", alt: "2 a 3 ovos cozidos" },
+        { food: "Legumes / Verduras", portion: "Metade do prato", alt: "Salada crua ou no vapor" }
+      ];
+
+      const STORAGE_KEYS = { MEALS: "nutriplano_meals_v1", AI: "nutriplano_ai_config_v1", THEME: "nutriplano_theme_v1" };
+      let meals = loadJson(STORAGE_KEYS.MEALS, DEFAULT_MEALS);
+      let aiConfig = loadJson(STORAGE_KEYS.AI, { provider: "gemini", model: "gemini-2.5-flash", key: "" });
+
+      if (localStorage.getItem(STORAGE_KEYS.THEME) === "dark") document.body.classList.add("dark");
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+      function saveMeals() { localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals)); }
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+      }
+      function containsPeanut(text) {
+        const lower = text.toLowerCase();
+        return FORBIDDEN_PEANUT_TERMS.some(term => lower.includes(term));
+      }
+      function escapeHtml(str) {
+        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+      }
+
+      function renderMeals() {
+        const container = document.getElementById("meals-list");
+        container.innerHTML = "";
+        let doneCount = 0;
+        meals.forEach(meal => {
+          if (meal.done) doneCount++;
+          const card = document.createElement("article");
+          card.className = "meal-card" + (meal.done ? " done" : "");
+          card.innerHTML = `
+            <div class="meal-header">
+              <div>
+                <h3 class="meal-title">${escapeHtml(meal.name)}</h3>
+                <span class="meal-time">${escapeHtml(meal.time)}</span>
+              </div>
+              <span class="badge-safe">100% Sem Amendoim</span>
+            </div>
+            <ul class="meal-foods">${meal.foods.map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul>
+            ${meal.alt ? `<div class="meal-alt-box"><strong>Alternativa segura:</strong> ${escapeHtml(meal.alt)}</div>` : ""}
+            ${meal.goal ? `<p class="meal-goal"><strong>Objetivo:</strong> ${escapeHtml(meal.goal)}</p>` : ""}
+            <div class="meal-actions">
+              <button class="btn btn-sm ${meal.done ? "btn-outline" : "btn-primary"}" data-action="toggle" data-id="${meal.id}">${meal.done ? "Desmarcar" : "Concluir Hoje"}</button>
+              <button class="btn btn-sm btn-outline" data-action="swap" data-id="${meal.id}">Faltou algo?</button>
+              <button class="btn btn-sm btn-outline" data-action="edit" data-id="${meal.id}">Editar</button>
+              <button class="btn btn-sm btn-danger" data-action="delete" data-id="${meal.id}">Excluir</button>
+            </div>`;
+          container.appendChild(card);
+        });
+        const total = meals.length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        document.getElementById("stat-completed").textContent = `${doneCount} / ${total}`;
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+        document.getElementById("progress-caption").textContent = pct === 100 ? "Todas as refeições do dia concluídas!" : `${pct}% do plano concluído hoje.`;
+        document.getElementById("stat-ai-status").textContent = aiConfig.key ? `Ativa (${aiConfig.provider.toUpperCase()})` : "Não configurada";
+      }
+
+      function renderPortions() {
+        document.getElementById("portions-table-body").innerHTML = PORTIONS_GUIDE.map(r => `
+          <tr><td><strong>${escapeHtml(r.food)}</strong></td><td>${escapeHtml(r.portion)}</td><td>${escapeHtml(r.alt)}</td></tr>
+        `).join("");
+      }
+
+      function renderCafeteriaPlate() {
+        const carb = document.getElementById("caf-carb").value;
+        const bean = document.getElementById("caf-bean").value;
+        const prot = document.getElementById("caf-prot").value;
+        document.getElementById("cafeteria-result").innerHTML = `
+          <h4>Seu Prato Ideal Hoje (Sem Amendoim)</h4>
+          <ul>
+            <li>${escapeHtml(carb)}</li>
+            <li>${escapeHtml(bean)}</li>
+            <li>${escapeHtml(prot)}</li>
+            <li>Legumes e verduras — metade do prato (sem molhos com amendoim)</li>
+          </ul>`;
+      }
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        const isDark = document.body.classList.toggle("dark");
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+      });
+      document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      ["caf-carb", "caf-bean", "caf-prot"].forEach(id => document.getElementById(id).addEventListener("change", renderCafeteriaPlate));
+
+      document.getElementById("meals-list").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        const idx = meals.findIndex(m => m.id === id);
+        if (idx === -1) return;
+        if (action === "toggle") {
+          meals[idx].done = !meals[idx].done;
+          saveMeals(); renderMeals();
+          showToast(meals[idx].done ? "Refeição concluída!" : "Marcação removida.");
+        } else if (action === "delete") {
+          const name = meals[idx].name;
+          meals.splice(idx, 1); saveMeals(); renderMeals();
+          showToast(`"${name}" removida.`);
+        } else if (action === "swap") {
+          const m = meals[idx];
+          switchTab("ia");
+          const input = document.getElementById("chat-input");
+          input.value = `Estou sem os ingredientes de "${m.name}" (${m.foods.join(", ")}). Quais substituições seguras posso fazer?`;
+          input.focus();
+        } else if (action === "edit") {
+          const m = meals[idx];
+          document.getElementById("meal-modal-title").textContent = "Editar Refeição";
+          document.getElementById("meal-id").value = m.id;
+          document.getElementById("meal-name").value = m.name;
+          document.getElementById("meal-time").value = m.time;
+          document.getElementById("meal-foods").value = m.foods.join("\n");
+          document.getElementById("meal-alt").value = m.alt || "";
+          document.getElementById("meal-goal").value = m.goal || "";
+          document.getElementById("meal-allergy-error").classList.add("hidden");
+          document.getElementById("meal-modal").showModal();
+        }
+      });
+
+      document.getElementById("btn-add-meal").addEventListener("click", () => {
+        document.getElementById("meal-modal-title").textContent = "Nova Refeição";
+        document.getElementById("meal-form").reset();
+        document.getElementById("meal-id").value = "";
+        document.getElementById("meal-allergy-error").classList.add("hidden");
+        document.getElementById("meal-modal").showModal();
+      });
+
+      document.getElementById("meal-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("meal-id").value;
+        const name = document.getElementById("meal-name").value.trim();
+        const time = document.getElementById("meal-time").value.trim();
+        const foodsRaw = document.getElementById("meal-foods").value.trim();
+        const alt = document.getElementById("meal-alt").value.trim();
+        const goal = document.getElementById("meal-goal").value.trim();
+        if (containsPeanut(`${name} ${foodsRaw} ${alt}`)) {
+          const err = document.getElementById("meal-allergy-error");
+          err.textContent = "BLOQUEADO: Alergia severa a amendoim detectada. Remova amendoim/paçoca para salvar.";
+          err.classList.remove("hidden");
+          return;
+        }
+        const foods = foodsRaw.split("\n").map(s => s.trim()).filter(Boolean);
+        if (id) {
+          const idx = meals.findIndex(m => m.id === id);
+          if (idx !== -1) meals[idx] = { ...meals[idx], name, time, foods, alt, goal };
+          showToast("Refeição atualizada!");
+        } else {
+          meals.push({ id: `meal-${Date.now()}`, name, time, foods, alt, goal, done: false });
+          showToast("Nova refeição adicionada!");
+        }
+        saveMeals(); renderMeals();
+        document.getElementById("meal-modal").close();
+      });
+
+      document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => document.getElementById(btn.dataset.close).close()));
+
+      function openAiConfigModal() {
+        document.getElementById("ai-provider").value = aiConfig.provider;
+        document.getElementById("ai-model").value = aiConfig.model;
+        document.getElementById("ai-key").value = aiConfig.key;
+        document.getElementById("ai-config-modal").showModal();
+      }
+      document.getElementById("btn-open-ai-config").addEventListener("click", openAiConfigModal);
+      document.getElementById("btn-quick-ai-setup").addEventListener("click", openAiConfigModal);
+      document.getElementById("ai-provider").addEventListener("change", e => {
+        document.getElementById("ai-model").value = e.target.value === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini";
+      });
+      document.getElementById("ai-config-form").addEventListener("submit", e => {
+        e.preventDefault();
+        aiConfig = {
+          provider: document.getElementById("ai-provider").value,
+          model: document.getElementById("ai-model").value.trim(),
+          key: document.getElementById("ai-key").value.trim()
+        };
+        localStorage.setItem(STORAGE_KEYS.AI, JSON.stringify(aiConfig));
+        renderMeals();
+        document.getElementById("ai-config-modal").close();
+        showToast("API de IA configurada!");
+      });
+
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.getElementById("chat-input").value = chip.dataset.prompt;
+          document.getElementById("chat-form").requestSubmit();
+        });
+      });
+
+      function appendMessage(text, role) {
+        const box = document.getElementById("chat-messages");
+        const div = document.createElement("div");
+        div.className = `msg msg-${role}`;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        return div;
+      }
+
+      function tryAttachJsonMealButton(reply, msgElement) {
+        const match = reply.match(/```json\s*([\s\S]*?)```/i);
+        if (!match) return;
+        try {
+          const parsed = JSON.parse(match[1]);
+          if (!parsed.nome_refeicao || !Array.isArray(parsed.alimentos)) return;
+          const btn = document.createElement("button");
+          btn.className = "btn btn-primary btn-sm";
+          btn.style.marginTop = "10px";
+          btn.textContent = `+ Salvar "${parsed.nome_refeicao}" no Plano Diário`;
+          btn.addEventListener("click", () => {
+            const foods = parsed.alimentos.map(a => `${a.item} (${a.porcao_medida_caseira})`);
+            const alt = Array.isArray(parsed.substituicoes_seguras) ? parsed.substituicoes_seguras.join("; ") : "";
+            if (containsPeanut(`${parsed.nome_refeicao} ${foods.join(" ")} ${alt}`)) {
+              showToast("Bloqueado pela trava anti-amendoim.");
+              return;
+            }
+            meals.push({ id: `meal-${Date.now()}`, name: parsed.nome_refeicao, time: parsed.horario || "Horário flexível", foods, alt, goal: parsed.objetivo || "", done: false });
+            saveMeals(); renderMeals();
+            btn.textContent = "Salvo no Plano!";
+            btn.disabled = true;
+            showToast(`"${parsed.nome_refeicao}" adicionada!`);
+          });
+          msgElement.appendChild(btn);
+        } catch (e) {}
+      }
+
+      async function callAiApi(userMessage) {
+        const contextMeals = meals.map(m => `${m.name} (${m.time}): ${m.foods.join(", ")}`).join("\n");
+        const fullUserPrompt = `Plano atual do usuário:\n${contextMeals}\n\nSolicitação do usuário: ${userMessage}`;
+        if (aiConfig.provider === "gemini") {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiConfig.model)}:generateContent?key=${encodeURIComponent(aiConfig.key)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: [{ role: "user", parts: [{ text: fullUserPrompt }] }]
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return data.candidates?.[0]?.content?.parts?.[0]?.text || "Sem resposta da IA.";
+        }
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${aiConfig.key}` },
+          body: JSON.stringify({
+            model: aiConfig.model,
+            messages: [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: fullUserPrompt }]
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || "Sem resposta da IA.";
+      }
+
+      document.getElementById("chat-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const input = document.getElementById("chat-input");
+        const text = input.value.trim();
+        if (!text) return;
+        appendMessage(text, "user");
+        input.value = "";
+        if (!aiConfig.key) {
+          appendMessage("Configure sua API Key clicando em 'Configurar IA' no topo da tela para conversar com o assistente.", "bot");
+          return;
+        }
+        const loadingEl = appendMessage("Analisando opções seguras sem amendoim...", "bot");
+        try {
+          const reply = await callAiApi(text);
+          loadingEl.textContent = reply;
+          tryAttachJsonMealButton(reply, loadingEl);
+        } catch (err) {
+          loadingEl.textContent = `Erro ao consultar a IA: ${err.message}`;
+        }
+      });
+
+      renderMeals();
+      renderPortions();
+      renderCafeteriaPlate();
+    })();
+  </script>
 </body>
 </html>
