@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriPlano IA — Controle de Porções</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>NutriPlano IA</h1>
+        <p class="subtitle">Controle prático por colheres &bull; 100% Livre de Amendoim</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-open-ai-config" class="btn btn-outline" type="button">Configurar IA</button>
+        <button id="btn-add-meal" class="btn btn-primary" type="button">+ Nova Refeição</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="safety-banner">
+    <strong>Trava de Segurança Ativa:</strong> Alergia severa a amendoim. Todos os planos e sugestões da IA bloqueiam automaticamente amendoim e derivados.
+  </div>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab active" data-tab="plano" type="button">Plano Diário</button>
+      <button class="tab" data-tab="porcoes" type="button">Guia de Colheres</button>
+      <button class="tab" data-tab="ia" type="button">Assistente IA</button>
+    </nav>
+
+    <!-- ABA 1: PLANO DIÁRIO -->
+    <section id="tab-plano" class="tab-panel active">
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">Refeições Hoje</span>
+          <strong id="stat-completed" class="stat-value">0 / 4</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Segurança Alimentar</span>
+          <strong class="stat-value safe-text">100% Sem Amendoim</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Status da IA</span>
+          <strong id="stat-ai-status" class="stat-value">Não configurada</strong>
+        </div>
+      </div>
+
+      <div id="meals-list" class="meals-grid"></div>
+    </section>
+
+    <!-- ABA 2: GUIA DE COLHERES -->
+    <section id="tab-porcoes" class="tab-panel">
+      <div class="card">
+        <h2>Referência Rápida por Medidas Caseiras</h2>
+        <p class="muted">Use colheres de sopa, conchas e unidades para manter consistência sem precisar de balança.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alimento</th>
+                <th>Porção Padrão</th>
+                <th>Substituição Segura (Sem Amendoim)</th>
+                <th>Momento</th>
+              </tr>
+            </thead>
+            <tbody id="portions-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: ASSISTENTE IA -->
+    <section id="tab-ia" class="tab-panel">
+      <div class="card chat-card">
+        <div class="chat-header">
+          <div>
+            <h2>Assistente Nutricional IA</h2>
+            <p class="muted">Peça trocas para o que faltou em casa, monte o prato do refeitório ou peça para criar uma nova refeição.</p>
+          </div>
+          <div class="quick-prompts">
+            <button class="chip" data-prompt="Estou sem whey e sem banana para o pré-treino. O que posso comer?" type="button">Sem whey/banana</button>
+            <button class="chip" data-prompt="Estou no refeitório da empresa hoje com arroz, feijão, frango grelhado e salada. Como monto meu prato?" type="button">Modo Refeitório</button>
+            <button class="chip" data-prompt="Crie e adicione um lanche da tarde prático sem amendoim e sem whey." type="button">+ Criar lanche da tarde</button>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+          <div class="msg msg-bot">
+            Olá! Estou configurado com o seu plano alimentar e trava anti-amendoim. Configure sua chave de API em <strong>Configurar IA</strong> no topo da página para começarmos!
+          </div>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="Ex.: Estou sem ovos hoje, o que comer na ceia?" required />
+          <button class="btn btn-primary" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADICIONAR / EDITAR REFEIÇÃO -->
+  <dialog id="meal-modal" class="modal">
+    <form id="meal-form" class="modal-content">
+      <div class="modal-header">
+        <h3 id="meal-modal-title">Nova Refeição</h3>
+        <button type="button" class="btn-close" data-close="meal-modal">&times;</button>
+      </div>
+      <input type="hidden" id="meal-id" />
+      <label>
+        Nome da Refeição
+        <input id="meal-name" type="text" placeholder="Ex.: Lanche da Tarde" required />
+      </label>
+      <label>
+        Horário Sugerido
+        <input id="meal-time" type="text" placeholder="Ex.: 16:00" required />
+      </label>
+      <label>
+        Alimentos e Porções (um por linha — Ex.: 2 ovos cozidos)
+        <textarea id="meal-foods" rows="3" placeholder="2 ovos cozidos&#10;1 banana média" required></textarea>
+      </label>
+      <label>
+        Alternativas Seguras (Sem Amendoim)
+        <input id="meal-alt" type="text" placeholder="Ex.: Frango desfiado com 1 fatia de pão" />
+      </label>
+      <label>
+        Objetivo Nutricional
+        <input id="meal-goal" type="text" placeholder="Ex.: Saciedade e proteína até o jantar" />
+      </label>
+      <p id="meal-allergy-error" class="error-msg hidden"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close="meal-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Refeição</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: CONFIGURAR API DE IA -->
+  <dialog id="ai-config-modal" class="modal">
+    <form id="ai-config-form" class="modal-content">
+      <div class="modal-header">
+        <h3>Configurar API de Inteligência Artificial</h3>
+        <button type="button" class="btn-close" data-close="ai-config-modal">&times;</button>
+      </div>
+      <p class="muted small">Sua chave é armazenada apenas localmente no seu navegador (LocalStorage).</p>
+      <label>
+        Provedor de IA
+        <select id="ai-provider">
+          <option value="gemini">Google Gemini (Recomendado)</option>
+          <option value="openai">OpenAI / Compatível (ChatGPT, Groq)</option>
+        </select>
+      </label>
+      <label>
+        Modelo
+        <input id="ai-model" type="text" value="gemini-2.5-flash" required />
+      </label>
+      <label>
+        API Key
+        <input id="ai-key" type="password" placeholder="Cole sua chave de API aqui" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close="ai-config-modal">Fechar</button>
+        <button type="submit" class="btn btn-primary">Salvar Configuração</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
